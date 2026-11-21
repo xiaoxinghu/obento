@@ -3,6 +3,9 @@
 # Platform-bound things (GUI apps, the shell + its plugins, system tools) live in
 # macos/Brewfile and linux/bootstrap.sh instead.
 
+[env]
+AGY_CLI_DISABLE_AUTO_UPDATE = "true" # update with `mise upgrade antigravity-cli`
+
 [tools]
 # runtimes
 node = "26.9.0"
@@ -35,6 +38,7 @@ yt-dlp = "latest"
 herdr = "latest"           # agent multiplexer (herdr.dev)
 "github:joshmedeski/sesh" = "latest"
 pi = { version = "latest", minimum_release_age = "0s" }
+antigravity-cli = "latest" # Google's standalone agent CLI (agy)
 "npm:pi-acp" = "latest"                          # ACP adapter (bridges pi <-> agent-shell/Zed)
 # First release of our own package; aube blocks new package names by default.
 "npm:@unclex/ken" = { version = "0.1.0", allow_low_downloads = true }
