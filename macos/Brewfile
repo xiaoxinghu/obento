@@ -19,7 +19,6 @@ cask "ghostty"
 cask "aerospace"
 cask "hammerspoon"
 cask "emacs-plus-app"
-cask "resilio-sync"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-hack-nerd-font"
 
