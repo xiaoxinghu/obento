@@ -68,6 +68,12 @@
   (kbd "<leader> z -") #'global-text-scale-adjust
   (kbd "<leader> z 0") #'global-text-scale-adjust)
 
+;; Ctrl +/-/0 zooms the whole frame off macOS, as in Ghostty and the browser.
+;; Hyprland on Omarchy holds Super with =, -, 0 and + (resize, workspace 10).
+(unless (eq system-type 'darwin)
+  (dolist (key '("C-=" "C-+" "C--" "C-0"))
+    (keymap-global-set key #'global-text-scale-adjust)))
+
 (evil-define-key 'normal 'global
   (kbd "<leader>h") '("help" . (keymap))
   (kbd "<leader>hf") '("help" . describe-function)
