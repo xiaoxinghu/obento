@@ -58,14 +58,14 @@
 (use-package osx-dictionary)
 
 (use-package take
-  :local "~/files/workspace/.repos/github.com/xiaoxinghu/take/emacs"
+  :local "~/workspace/.repos/github.com/xiaoxinghu/take/emacs"
   :commands (take-prepare)
   :hook (take-prepare . my/keycast-mode)   ; show the keys in the recording frame
   :custom
   (take-default-preset 'youtube))
 
 (use-package launcher
-  :local "~/workspace/launcher.el/"
+  :local "~/workspace.backup/launcher.el/"
   :commands (launcher launcher-buffer launcher-refresh)
   :config
   (require 'launcher-osx-dictionary)

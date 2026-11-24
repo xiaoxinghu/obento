@@ -178,7 +178,7 @@
 ;; 	:vc (:url "https://github.com/xiaoxinghu/doing.el" :rev :newest))
 
 (use-package doing
-  :local "~/workspace/doing.el"
+  :local "~/workspace.backup/doing.el"
 	:custom
 	(doing-directory my/files-location)
 	(evil-define-key 'normal 'global
@@ -186,11 +186,11 @@
 	)
 
 (use-package links
-  :local "~/workspace/links.el")
+  :local "~/workspace.backup/links.el")
 
-;; Working a task: herdr, Claude and the review loop.  See ~/files/workspace/.repos/github.com/xiaoxinghu/flow.
+;; Working a task: herdr, Claude and the review loop.  See ~/workspace/.repos/github.com/xiaoxinghu/flow.
 (use-package flow
-  :local "~/files/workspace/.repos/github.com/xiaoxinghu/flow/emacs"
+  :local "~/workspace/.repos/github.com/xiaoxinghu/flow/emacs"
 	:commands (flow-implement flow-diff))
 
 (use-package ghostel

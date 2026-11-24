@@ -158,8 +158,7 @@
 ;; tree); a file under review gets vim keys here.  Not ]] [[ (org's heading
 ;; moves) nor gq (fill): ]c and zv cross files anyway, C-c _ q quits.
 (use-package diff-review
-  :local ("~/files/workspace/.repos/github.com/xiaoxinghu/diff-review"   ; macOS
-          "~/workspace/.repos/github.com/xiaoxinghu/diff-review")        ; Linux
+  :local "~/workspace/.repos/github.com/xiaoxinghu/diff-review"
   :vc (:url "https://github.com/xiaoxinghu/diff-review" :rev :newest)
   :defer t
   :init
