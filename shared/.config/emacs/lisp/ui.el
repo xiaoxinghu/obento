@@ -219,9 +219,37 @@
     ('light (load-theme my/light-theme t))
     ('dark (load-theme my/dark-theme t))))
 
-;; macOS says which appearance is on, at startup too (macos.el); elsewhere it is dark.
-(unless (eq system-type 'darwin)
-  (add-hook 'after-init-hook (lambda () (my/apply-theme 'dark))))
+(defun my/apply-portal-color-scheme (_namespace _key value)
+  ;; D-Bus variants arrive as singleton lists: 2 = light, 1 = dark,
+  ;; 0 = no preference (keep our dark default).
+  (let ((light (equal value '(2))))
+    (unless (memq (if light my/light-theme my/dark-theme) custom-enabled-themes)
+      (my/apply-theme (if light 'light 'dark)))))
+
+(defun my/follow-desktop-appearance ()
+  "Follow the desktop portal's light/dark preference, defaulting to dark."
+  (let ((service "org.freedesktop.portal.Desktop")
+        (path "/org/freedesktop/portal/desktop")
+        (interface "org.freedesktop.portal.Settings")
+        (namespace "org.freedesktop.appearance")
+        (key "color-scheme"))
+    (my/apply-portal-color-scheme
+     namespace key
+     (when (and (featurep 'dbusbind) (require 'dbus nil t))
+       (condition-case nil
+           (progn
+             (dbus-register-signal :session service path interface "SettingChanged"
+                                   #'my/apply-portal-color-scheme
+                                   :arg0 namespace :arg1 key)
+             (dbus-call-method :session service path interface "ReadOne"
+                               :timeout 2000 namespace key))
+         (dbus-error nil))))))
+
+;; macOS uses its native appearance hook in macos.el.
+(cond ((eq system-type 'gnu/linux)
+       (add-hook 'after-init-hook #'my/follow-desktop-appearance))
+      ((not (eq system-type 'darwin))
+       (add-hook 'after-init-hook (lambda () (my/apply-theme 'dark)))))
 
 (use-package spacious-padding
 	:disabled t
