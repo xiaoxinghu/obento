@@ -8,7 +8,7 @@
   ;; Load after the frame: portal-web loads url and browse-url.
   :defer 1
 	:custom
-	(portal-terminal-theme "Catppuccin Mocha")
+	(portal-terminal-theme '("Catppuccin Latte" . "Catppuccin Mocha"))
 	:config
 	;; A view's buffer is in normal state while Emacs has the keyboard, so SPC
 	;; leads there; i enters the app, as insert state.
