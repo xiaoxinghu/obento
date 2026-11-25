@@ -2,8 +2,7 @@
 
 ;; Portal's views: WebKit and AppKit on macOS, Ghostty terminals on Linux (pgtk)
 (use-package portal
-  :local ("~/files/workspace/.repos/github.com/xiaoxinghu/portal"   ; macOS
-          "~/workspace/.repos/github.com/xiaoxinghu/portal")        ; Linux
+  :local ("~/workspace/.repos/github.com/xiaoxinghu/portal")
   :vc (:url "https://github.com/xiaoxinghu/portal" :rev :newest)
   ;; Load after the frame: portal-web loads url and browse-url.
   :defer 1
