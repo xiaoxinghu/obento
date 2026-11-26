@@ -7,7 +7,6 @@
   ;; Load after the frame: portal-web loads url and browse-url.
   :defer 1
 	:custom
-	(portal-input-escape-key "M-<return>")
 	(portal-terminal-theme '("Catppuccin Latte" . "Catppuccin Mocha"))
 	:config
 	;; A view's buffer is in normal state while Emacs has the keyboard, so SPC
