@@ -1,4 +1,4 @@
-mic = "Yeti Stereo Microphone"
+mic = "Scarlett Solo USB"
 # Names and words the transcriber should favour. A hint also pulls words
 # that start like it toward it, so leave out any that begin like common
 # words: workmux turned "works" and "workspace" into "workmux".
