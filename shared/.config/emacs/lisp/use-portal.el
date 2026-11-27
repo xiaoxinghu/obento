@@ -34,6 +34,14 @@
   ;; A terminal, in a picker or as the sidebar's row, gets Portal's Embark actions.
   (with-eval-after-load 'embark
     (portal-terminal-embark-mode 1))
+  ;; v reviews a terminal's branch, as d v does in magit.
+  (defun my/portal-terminal-embark-review (name)
+    "Review the branch checked out where the terminal named NAME is."
+    (let ((default-directory (file-name-as-directory
+                              (portal-terminal-embark--directory name))))
+      (diff-review)))
+  (with-eval-after-load 'portal-terminal-embark
+    (keymap-set portal-terminal-embark-map "v" #'my/portal-terminal-embark-review))
   (defhydra hydra-portal (:color blue :hint nil)
     "Portal"
     ("RET" my/terminal "go to terminal")
@@ -46,6 +54,7 @@
     ("z" portal-terminal-zoom "zoom terminal")
     ("s" portal-terminal-sidebar "toggle sidebar")
     ("S" portal-terminal-sidebar-select "select sidebar")
+    ("d" diff-review "review diff")
     ("i" flow-implement "implement task in herdr")
     ("m" portal-render-markdown "markdown preview")
     ("h" portal-render-html "html preview")

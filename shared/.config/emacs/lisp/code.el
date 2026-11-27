@@ -250,6 +250,7 @@
   ("p" magit-push "push" :color blue)
   ("l" magit-log "log" :color blue)
   ("f" magit-log-buffer-file "log" :color blue)
+  ("d" diff-review "review diff" :color blue)
   ;; ("b" magit-blame "blame" :color blue)
   ("q" nil "quit"))
 
