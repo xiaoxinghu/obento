@@ -25,6 +25,15 @@
      portal-terminal-consult-source
      portal-terminal-consult-project-source
      :preview-key 'any))
+  ;; Portal binds the sidebar's keys in normal state itself.  Treemacs marks
+  ;; its side window slot 0 on the left, the sidebar's default, so the sidebar
+  ;; would replace it there: slot 1 puts it under Treemacs.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*Portal terminals\\*\\'" display-buffer-in-side-window
+                 (side . left) (slot . 1)))
+  ;; A terminal, in a picker or as the sidebar's row, gets Portal's Embark actions.
+  (with-eval-after-load 'embark
+    (portal-terminal-embark-mode 1))
   (defhydra hydra-portal (:color blue :hint nil)
     "Portal"
     ("RET" my/terminal "go to terminal")
@@ -35,6 +44,8 @@
     ("N" portal-rex-new-terminal "new Rex terminal")
     ("r" portal-terminal-rename "rename terminal")
     ("z" portal-terminal-zoom "zoom terminal")
+    ("s" portal-terminal-sidebar "toggle sidebar")
+    ("S" portal-terminal-sidebar-select "select sidebar")
     ("i" flow-implement "implement task in herdr")
     ("m" portal-render-markdown "markdown preview")
     ("h" portal-render-html "html preview")
@@ -55,6 +66,8 @@ From inside the only terminal, choose too, so a new one is a key away."
   ;; Return focus to Emacs before using the leader.
   (evil-define-key 'normal 'global
     (kbd "<leader> RET") #'my/terminal
+    (kbd "<leader> \\") #'portal-terminal-sidebar
+    (kbd "<leader> |") #'portal-terminal-sidebar-select
     (kbd "<leader> P") #'hydra-portal/body))
 
 (provide 'use-portal)
