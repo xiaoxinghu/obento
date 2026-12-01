@@ -31,6 +31,64 @@
   (add-to-list 'display-buffer-alist
                '("\\`\\*Portal terminals\\*\\'" display-buffer-in-side-window
                  (side . left) (slot . 1)))
+  ;; Group the terminal sidebar by agent state: Waiting, Idle, then Working
+  ;; (folded by default), noting each Rex block's session on its row.
+  (with-eval-after-load 'portal-terminal-sidebar
+    (defun my/portal-sidebar--waiting-key (buffer)
+      "Return (RANK . TIME) for ordering waiting terminal BUFFER.
+Blocked comes first, then unseen error and done, then seen error and
+done; ties break by oldest report first."
+      (let* ((status (plist-get (portal-terminal-metadata buffer) :status))
+             (state (plist-get status :state))
+             (seen (plist-get status :seen))
+             (rank (pcase state
+                     ('blocked 0)
+                     ('error (if seen 3 1))
+                     ('done (if seen 4 2))
+                     (_ 5))))
+        (cons rank (or (plist-get status :time) 0))))
+
+    (defun my/portal-sidebar--heading (label buffers &rest extra)
+      "Return a sidebar heading plist for LABEL with BUFFERS and EXTRA properties."
+      (append (list :label (propertize label 'face
+                                       (if buffers
+                                           'portal-terminal-sidebar-session
+                                         'portal-terminal-sidebar-empty-session)))
+              extra))
+
+    (defun my/portal-sidebar-entries ()
+      "Return terminals grouped by state: Waiting, Idle, and Working (folded)."
+      (when-let* ((buffers (portal-terminal-sidebar-buffers
+                            (portal-terminal-sidebar-default-entries))))
+        (let (waiting idle working)
+          (dolist (buffer buffers)
+            (let ((status (plist-get (portal-terminal-metadata buffer) :status)))
+              (cond
+               ((plist-get status :waiting) (push buffer waiting))
+               ((eq (plist-get status :state) 'working) (push buffer working))
+               (t (push buffer idle)))))
+          (setq waiting (sort (nreverse waiting)
+                              :key #'my/portal-sidebar--waiting-key
+                              :lessp (lambda (a b)
+                                       (or (< (car a) (car b))
+                                           (and (= (car a) (car b)) (< (cdr a) (cdr b))))))
+                idle (nreverse idle)
+                working (nreverse working))
+          (list `(waiting ,(my/portal-sidebar--heading "Waiting" waiting) ,@waiting)
+                `(idle    ,(my/portal-sidebar--heading "Idle" idle)       ,@idle)
+                `(working ,(my/portal-sidebar--heading "Working" working :folded t) ,@working)))))
+
+    (defun my/portal-sidebar-row (buffer)
+      "Portal's default row for BUFFER, noting its Rex session at the right."
+      (let* ((row (portal-terminal-sidebar-default-row buffer))
+             (session (portal-rex-session-label buffer)))
+        (if session
+            (plist-put row :note (propertize session 'face 'portal-terminal-sidebar-program))
+          row)))
+
+    (setq portal-terminal-sidebar-entries-function #'my/portal-sidebar-entries
+          portal-terminal-sidebar-row-function #'my/portal-sidebar-row)
+    (portal-terminal-sidebar-refresh))
   ;; A terminal, in a picker or as the sidebar's row, gets Portal's Embark actions.
   (with-eval-after-load 'embark
     (portal-terminal-embark-mode 1))
