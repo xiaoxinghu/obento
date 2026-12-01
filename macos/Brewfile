@@ -15,6 +15,7 @@ brew "pass"
 brew "ffmpeg"  # decodes audio and video for dictate --input
 
 # GUI apps + fonts
+cask "codexbar"
 cask "ghostty"
 cask "aerospace"
 cask "hammerspoon"
