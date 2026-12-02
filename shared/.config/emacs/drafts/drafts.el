@@ -357,7 +357,7 @@ Supported keywords in PROPS include `:file', `:buffer', `:context',
   :doc "Keymap active in `drafts-mode' buffers."
   "C-c C-c" #'drafts-dispatch
   "C-c C-a" #'drafts-archive
-  "C-c C-k" #'drafts-delete)
+  "C-c C-k" #'drafts-archive)
 
 ;;;###autoload
 (define-minor-mode drafts-mode
