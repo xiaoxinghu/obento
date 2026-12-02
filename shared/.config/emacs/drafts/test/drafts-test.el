@@ -174,8 +174,8 @@
       (should (file-exists-p file))
       (should (buffer-live-p buf)))))
 
-(ert-deftest drafts-archive-keys-do-not-delete ()
-  (should (eq (lookup-key drafts-mode-map (kbd "C-c C-k")) #'drafts-archive))
+(ert-deftest drafts-lifecycle-keys-archive-and-delete ()
+  (should (eq (lookup-key drafts-mode-map (kbd "C-c C-k")) #'drafts-delete))
   (should (eq (lookup-key drafts-mode-map (kbd "C-c C-a")) #'drafts-archive)))
 
 (ert-deftest drafts-archive-preserves-content-in-hidden-folder-outside-active-list ()
