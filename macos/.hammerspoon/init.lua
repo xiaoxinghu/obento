@@ -3,6 +3,9 @@ hs.loadSpoon("SpoonInstall")
 -- The `hs` command line tool talks to Hammerspoon through this.
 require("hs.ipc")
 
+-- Keep the event tap alive: quick Left Shift switches input sources.
+shiftInputSwitch = require("shift-input")
+
 -- Dictation in any app, through the `dictate` CLI.
 local dictation = require("dictation")
 hs.hotkey.bind({ "alt" }, "space", dictation.toggle)
