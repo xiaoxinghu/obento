@@ -174,6 +174,33 @@
       (should (file-exists-p file))
       (should (buffer-live-p buf)))))
 
+(ert-deftest drafts-archive-preserves-content-in-hidden-folder-outside-active-list ()
+  (drafts-test-with-temp-dir
+    (let* ((buf (drafts-new "Keep this text"))
+           (file (buffer-file-name buf))
+           (expected (expand-file-name
+                      (concat ".archived/" (file-name-nondirectory file))
+                      drafts-directory)))
+      (with-current-buffer buf
+        (should (equal (drafts-archive) expected)))
+      (should-not (buffer-live-p buf))
+      (should-not (file-exists-p file))
+      (should (equal (drafts-text (drafts-from-file expected)) "Keep this text"))
+      (should-not (drafts-file-p expected))
+      (should-not (drafts-files))
+      (should-not (drafts-candidates)))))
+
+(ert-deftest drafts-archive-honors-custom-directory ()
+  (drafts-test-with-temp-dir
+    (let* ((drafts-archive-directory (expand-file-name "saved" drafts-directory))
+           (file (drafts--write-new-file "Custom archive"))
+           (dest (drafts-archive-file file)))
+      (should (equal (file-name-directory dest)
+                     (file-name-as-directory drafts-archive-directory)))
+      (should (file-exists-p dest))
+      (should-not (drafts-file-p dest))
+      (should-not (drafts-files)))))
+
 (ert-deftest drafts-action-lifecycle-archives-deletes-and-preserves-on-error ()
   (drafts-test-with-temp-dir
     (let (received)

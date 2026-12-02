@@ -30,7 +30,7 @@
 
 (defcustom drafts-archive-directory nil
   "Directory where archived draft files are moved.
-When nil, defaults to an \"archive\" subdirectory inside `drafts-directory'."
+When nil, defaults to a \".archived\" subdirectory inside `drafts-directory'."
   :type '(choice (const :tag "Subdirectory of `drafts-directory'" nil)
                  directory)
   :group 'drafts)
@@ -131,7 +131,7 @@ Each entry has the form (ID . PLIST), where PLIST supports `:label', `:key',
   "Return the expanded directory path for archived drafts."
   (file-name-as-directory
    (expand-file-name (or drafts-archive-directory
-                         (expand-file-name "archive" (drafts-directory-path))))))
+                         (expand-file-name ".archived" (drafts-directory-path))))))
 
 (defun drafts--ensure-directory (dir)
   "Ensure directory DIR exists, creating parents as needed."

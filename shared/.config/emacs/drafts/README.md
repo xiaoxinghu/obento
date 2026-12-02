@@ -9,6 +9,11 @@ Instant, auto-saved plain-text drafts for Emacs with a customizable `transient` 
 - **`drafts-dispatch`**: Open a `transient` dispatch palette built dynamically from `drafts-actions`, grouped by `:group` with per-action lifecycle (`keep`, `archive`, `delete`, or `manual`). Ships with a built-in `copy` action.
 - **`drafts-find` & `drafts-search`**: Browse drafts by first non-blank line (newest first), with optional `drafts-consult-mode` (live preview + `consult-buffer` source) and `drafts-embark-mode` (dispatch/archive/delete straight from the minibuffer).
 
+Archiving (`C-c C-a` or an action with `:after 'archive`) moves the file into
+`.archived/` inside `drafts-directory`; it does not delete it. Archived files
+are excluded from the draft list. Set `drafts-archive-directory` to override
+the destination. Existing files in the old `archive/` folder are not moved.
+
 ## Defining custom actions
 
 ```elisp
