@@ -175,4 +175,10 @@ all hooks after it are ignored.")
 (with-eval-after-load 'eldoc
   (eldoc-add-command 'doom/escape))
 
+;; Mirror Evil's SPC leader onto M-SPC everywhere (normal, insert, web views).
+(add-hook 'after-init-hook
+          (lambda ()
+            (when-let* ((leader (lookup-key evil-normal-state-map (kbd "SPC"))))
+              (keymap-global-set "M-SPC" leader))))
+
 (provide 'keybindings)

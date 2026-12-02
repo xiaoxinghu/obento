@@ -360,11 +360,7 @@
     (kbd "<leader> m") '("bookmarks" . hydra-bm/body))
   )
 
-(use-package avy
-	;; :disabled t
-  :config
-  (evil-define-key nil 'global
-		(kbd "<leader> SPC") 'avy-goto-char-timer))
+(use-package avy)
 
 (use-package consult-omni
   :disabled t

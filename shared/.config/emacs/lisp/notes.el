@@ -576,4 +576,32 @@ Also see `prot-window-delete-popup-frame'." command)
 
 (add-hook 'org-capture-after-finalize-hook #'prot-window-delete-popup-frame)
 
+;; instant auto-saved drafts with a dispatch palette, in drafts/ until it has a repo
+(use-package drafts
+  :ensure nil
+  :load-path "drafts"
+  :commands (drafts-new drafts-quick drafts-find drafts-search drafts-dispatch
+             drafts-archive drafts-delete drafts-mode)
+  :init
+  (defhydra hydra-drafts (:color blue :hint nil)
+    "Drafts"
+    ("SPC" drafts-quick "quick")
+    ("n" drafts-new "new")
+    ("d" drafts-find "find")
+    ("f" drafts-find "find")
+    ("s" drafts-search "search")
+    ("c" drafts-dispatch "dispatch")
+    ("a" drafts-archive "archive")
+    ("k" drafts-delete "delete")
+    ("q" nil "quit"))
+  (evil-define-key 'normal 'global
+    (kbd "<leader> SPC") #'drafts-quick
+    (kbd "<leader> d") '("drafts" . hydra-drafts/body))
+  (with-eval-after-load 'consult
+    (require 'drafts-consult)
+    (drafts-consult-mode 1))
+  (with-eval-after-load 'embark
+    (require 'drafts-embark)
+    (drafts-embark-mode 1)))
+
 (provide 'notes)
