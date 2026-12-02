@@ -33,8 +33,9 @@
   (add-to-list 'display-buffer-alist
                '("\\`\\*Portal terminals\\*\\'" display-buffer-in-side-window
                  (side . left) (slot . 1)))
-  ;; Group the terminal sidebar by agent state: Waiting, Idle, then Working
-  ;; (folded by default), noting each Rex block's session on its row.
+  ;; Group the terminal sidebar by agent state: Waiting, Idle, Working
+  ;; (folded by default), and Local (for non-Rex terminals, which have no
+  ;; status protocol), noting each Rex block's session on its row.
   (with-eval-after-load 'portal-terminal-sidebar
     (defun my/portal-sidebar--waiting-key (buffer)
       "Return (RANK . TIME) for ordering waiting terminal BUFFER.
@@ -59,13 +60,14 @@ done; ties break by oldest report first."
               extra))
 
     (defun my/portal-sidebar-entries ()
-      "Return terminals grouped by state: Waiting, Idle, and Working (folded)."
+      "Return terminals grouped by state: Waiting, Idle, Working (folded), and Local."
       (when-let* ((buffers (portal-terminal-sidebar-buffers
                             (portal-terminal-sidebar-default-entries))))
-        (let (waiting idle working)
+        (let (waiting idle working local)
           (dolist (buffer buffers)
             (let ((status (plist-get (portal-terminal-metadata buffer) :status)))
               (cond
+               ((not (portal-rex-session-label buffer)) (push buffer local))
                ((plist-get status :waiting) (push buffer waiting))
                ((eq (plist-get status :state) 'working) (push buffer working))
                (t (push buffer idle)))))
@@ -75,10 +77,14 @@ done; ties break by oldest report first."
                                        (or (< (car a) (car b))
                                            (and (= (car a) (car b)) (< (cdr a) (cdr b))))))
                 idle (nreverse idle)
-                working (nreverse working))
-          (list `(waiting ,(my/portal-sidebar--heading "Waiting" waiting) ,@waiting)
-                `(idle    ,(my/portal-sidebar--heading "Idle" idle)       ,@idle)
-                `(working ,(my/portal-sidebar--heading "Working" working :folded t) ,@working)))))
+                working (nreverse working)
+                local (nreverse local))
+          (append
+           (list `(waiting ,(my/portal-sidebar--heading "Waiting" waiting) ,@waiting)
+                 `(idle    ,(my/portal-sidebar--heading "Idle" idle)       ,@idle)
+                 `(working ,(my/portal-sidebar--heading "Working" working :folded t) ,@working))
+           (when local
+             (list `(local ,(my/portal-sidebar--heading "Local" local) ,@local)))))))
 
     (defun my/portal-sidebar-row (buffer)
       "Portal's default row for BUFFER, noting its Rex session at the right."
@@ -87,6 +93,23 @@ done; ties break by oldest report first."
         (if session
             (plist-put row :note (propertize session 'face 'portal-terminal-sidebar-program))
           row)))
+
+    (defun my/portal-sidebar-new ()
+      "Start a terminal from the sidebar, preferring Rex unless on `local'."
+      (interactive nil portal-terminal-sidebar-mode)
+      (let ((entry (portal-terminal-sidebar-entry-at-point)))
+        (if (or (eq entry 'local)
+                (and (bufferp entry) (not (portal-rex-session-label entry)))
+                (not (portal-rex-connections))
+                (and (bufferp entry) (portal-rex-session-label entry)))
+            (portal-terminal-sidebar-new)
+          (when-let* ((window (get-mru-window nil nil t)))
+            (select-window window))
+          (call-interactively #'portal-rex-new-terminal))))
+
+    (keymap-set portal-terminal-sidebar-mode-map "c" #'my/portal-sidebar-new)
+    (with-eval-after-load 'evil
+      (evil-define-key 'normal portal-terminal-sidebar-mode-map "c" #'my/portal-sidebar-new))
 
     (setq portal-terminal-sidebar-entries-function #'my/portal-sidebar-entries
           portal-terminal-sidebar-row-function #'my/portal-sidebar-row)
@@ -108,8 +131,8 @@ done; ties break by oldest report first."
     ("T" portal-terminal-toggle "toggle quick terminal")
     ("p" portal-terminal-choose-project "project terminal")
     ("t" portal-terminal-choose "all terminals")
-    ("n" portal-terminal-new "new local terminal")
-    ("N" portal-rex-new-terminal "new Rex terminal")
+    ("n" portal-rex-new-terminal "new Rex terminal")
+    ("N" portal-terminal-new "new local terminal")
     ("r" portal-terminal-rename "rename terminal")
     ("z" portal-terminal-zoom "zoom terminal")
     ("s" portal-terminal-sidebar "toggle sidebar")
@@ -127,7 +150,10 @@ done; ties break by oldest report first."
 From inside the only terminal, choose too, so a new one is a key away."
     (interactive)
     (let ((buffers (portal-terminal-buffers)))
-      (cond ((null buffers) (portal-terminal-new))
+      (cond ((null buffers)
+             (if (and (fboundp 'portal-rex-connections) (portal-rex-connections))
+                 (call-interactively #'portal-rex-new-terminal)
+               (portal-terminal-new)))
             ((and (null (cdr buffers)) (not (eq (car buffers) (current-buffer))))
              (portal-terminal-select (car buffers)))
             (t (portal-terminal-choose)))))
