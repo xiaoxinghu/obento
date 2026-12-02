@@ -8,6 +8,8 @@
   :defer 1
 	:custom
 	(portal-terminal-theme '("Catppuccin Latte" . "Catppuccin Mocha"))
+	(portal-input-double-escape 0.3)
+	(portal-terminal-emacs-keys '("M-x" "M-SPC"))
 	:config
 	;; A view's buffer is in normal state while Emacs has the keyboard, so SPC
 	;; leads there; i enters the app, as insert state.
