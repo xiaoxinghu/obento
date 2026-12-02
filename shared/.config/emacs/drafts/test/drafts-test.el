@@ -363,6 +363,10 @@
       (set-file-times mid (encode-time 0 0 10 2 1 2026))
       (set-file-times new (encode-time 0 0 10 3 1 2026))
       (should (equal (drafts-files) (list new mid old)))
+      (should (equal (funcall (plist-get drafts-consult-source :items))
+                     `(("Newest draft" . ,new)
+                       ("Same title (20260102-100000)" . ,mid)
+                       ("Same title (20260101-100000)" . ,old))))
       (let ((cands (drafts-candidates)))
         (should (equal (mapcar #'substring-no-properties cands)
                        '("Newest draft"
@@ -373,6 +377,24 @@
         (should (equal (drafts-candidate-file (nth 2 cands)) old))
         (should (equal (drafts-embark--transform 'draft (nth 0 cands))
                        (cons 'draft new)))))))
+
+(ert-deftest drafts-consult-embark-dispatch-gets-file-not-label ()
+  (skip-unless (and (require 'consult nil t) (require 'embark nil t)))
+  (drafts-test-with-temp-dir
+    (let ((file (expand-file-name "20261202.md" drafts-directory))
+          (source drafts-consult-source)
+          drafts--dispatch-draft drafts--dispatch-prefix-arg)
+      (with-temp-file file (insert "Sidebar keys\nMore bindings"))
+      (let* ((items (funcall (plist-get source :items)))
+             (row (car (consult--multi-format 0 source items)))
+             (target (embark--refine-multi-category 'multi-category row)))
+        (should (equal target (cons 'draft file)))
+        (should (string-suffix-p "20261202.md"
+                                 (funcall (plist-get source :annotate) (cdr target))))
+        (cl-letf (((symbol-function 'drafts-dispatch-menu) #'ignore))
+          (funcall (keymap-lookup drafts-embark-map "x") (cdr target)))
+        (should (equal (drafts-file drafts--dispatch-draft) file))
+        (should (equal (drafts-body drafts--dispatch-draft) "More bindings"))))))
 
 (provide 'drafts-test)
 

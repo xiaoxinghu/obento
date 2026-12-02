@@ -18,23 +18,15 @@
 (declare-function consult--file-preview "consult" ())
 (declare-function consult--multi "consult" (sources &rest options))
 
-(defun drafts-consult--state ()
-  "Return a Consult state function that previews and opens draft files."
-  (let ((preview (consult--file-preview)))
-    (lambda (action cand)
-      (let ((file (and cand (drafts-candidate-file cand))))
-        (funcall preview action file)
-        (when (and file (eq action 'return))
-          (find-file file))))))
-
 (defvar drafts-consult-source
   `( :name "Draft"
      :narrow ?d
      :hidden t
      :category draft
-     :annotate ,#'drafts-annotate-candidate
-     :state ,#'drafts-consult--state
-     :items ,#'drafts-candidates)
+     :annotate ,#'drafts-annotate-file
+     :state ,#'consult--file-preview
+     :action ,#'find-file
+     :items ,#'drafts-candidate-pairs)
   "Consult source for active drafts, newest first.
 Enabling `drafts-consult-mode' appends this source to
 `consult-buffer-sources', hidden until narrowed with `d'.")

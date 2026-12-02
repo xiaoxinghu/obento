@@ -751,18 +751,20 @@ AFTER may be `keep', `archive', `delete', or `manual'."
      ((< seconds 604800) (format "%dd" (/ seconds 86400)))
      (t (format-time-string "%Y-%m-%d" time)))))
 
-(defun drafts-annotate-candidate (candidate)
-  "Return a completion annotation string for draft CANDIDATE."
-  (when-let* ((file (get-text-property 0 'drafts-file candidate))
-              (attrs (file-attributes file)))
+(defun drafts-annotate-file (file)
+  "Return a completion annotation string for draft FILE."
+  (when-let* ((attrs (file-attributes file)))
     (let ((age (drafts--format-age (file-attribute-modification-time attrs)))
           (name (file-name-nondirectory file)))
       (propertize (format "  %s  %s" age name) 'face 'drafts-annotation))))
 
-(defun drafts-candidates ()
-  "Return completion candidates for active drafts, newest first.
-Each candidate string carries its file path in the `drafts-file' text
-property."
+(defun drafts-annotate-candidate (candidate)
+  "Return a completion annotation string for draft CANDIDATE."
+  (when-let* ((file (get-text-property 0 'drafts-file candidate)))
+    (drafts-annotate-file file)))
+
+(defun drafts-candidate-pairs ()
+  "Return (LABEL . FILE) pairs for active drafts, newest first."
   (let* ((files (drafts-files))
          (counts (make-hash-table :test 'equal))
          (pairs (mapcar (lambda (file)
@@ -776,8 +778,13 @@ property."
                      (label (if (> (gethash title counts 0) 1)
                                 (format "%s (%s)" title (file-name-base file))
                               title)))
-                (propertize label 'drafts-file file)))
+                (cons label file)))
             pairs)))
+
+(defun drafts-candidates ()
+  "Return draft labels with their paths in the `drafts-file' text property."
+  (mapcar (pcase-lambda (`(,label . ,file)) (propertize label 'drafts-file file))
+          (drafts-candidate-pairs)))
 
 (defun drafts-candidate-file (candidate)
   "Return the file path associated with completion CANDIDATE."
