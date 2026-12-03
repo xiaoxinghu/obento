@@ -165,4 +165,104 @@ From inside the only terminal, choose too, so a new one is a key away."
     (kbd "<leader> |") #'portal-terminal-sidebar-select
     (kbd "<leader> P") #'hydra-portal/body))
 
+;; Dispatch drafts (or any buffer) to a coding agent in Rex via `portal-rex-start'.
+(with-eval-after-load 'drafts
+  (defvar my/draft-agent-models
+    '(("pi"     "openai/gpt-6-astra" "openai/gpt-6-sol" "openai/gpt-6.1-sol"
+                "anthropic/claude-opus-5-5" "anthropic/claude-sonnet-5-5")
+      ("claude" "claude-opus-5-5" "opus" "sonnet" "haiku" "opusplan")
+      ("codex"  "gpt-6-astra" "gpt-6.1-sol" "gpt-6-sol")
+      ("agy"    "gemini-4-neon-high" "gemini-4-neon-xhigh" "gemini-4-neon-medium"
+                "gemini-4-neon-low" "claude-opus-5-5-high" "claude-sonnet-5-5-high")))
+  (defvar my/draft-agent--draft nil)
+  (defvar my/draft-agent--root-history nil)
+
+  (defun my/draft-agent--args (cli model effort prompt)
+    (let ((m (and model (not (string-empty-p model)) model))
+          (e (and effort (not (string-empty-p effort)) effort)))
+      (pcase cli
+        ("pi"     `(,@(when m `("--model" ,m))
+                    ,@(when e `("--thinking" ,e))
+                    ,(if (string-prefix-p "-" prompt) (concat "\n" prompt) prompt)))
+        ("claude" `(,@(when m `("--model" ,m)) ,@(when e `("--effort" ,e)) "--" ,prompt))
+        ("codex"  `(,@(when m `("--model" ,m))
+                    ,@(when e `("-c" ,(format "model_reasoning_effort=%s" e)))
+                    "--" ,prompt))
+        ("agy"    `(,@(when m `("--model" ,m)) "--prompt-interactive" ,prompt))
+        (_        (user-error "Unknown agent CLI: %s" cli)))))
+
+  (defun my/draft-agent--read-model (prompt initial history)
+    (let ((cli (or (transient-arg-value "cli=" (transient-get-value)) "pi")))
+      (completing-read prompt (cdr (assoc cli my/draft-agent-models)) nil nil initial history)))
+
+  (defun my/draft-agent--dispatch (draft args)
+    (require 'portal-rex)
+    (require 'projectile)
+    (require 'consult)
+    (let* ((text (drafts-text draft))
+           (cli (or (transient-arg-value "cli=" args) "pi"))
+           (model (transient-arg-value "model=" args))
+           (effort (transient-arg-value "effort=" args))
+           (focus (transient-arg-value "--focus" args))
+           (root (consult--read (projectile-known-projects)
+                                :prompt (format "Root (%s): " cli)
+                                :category 'project
+                                :history 'my/draft-agent--root-history))
+           (dir (abbreviate-file-name (file-name-as-directory (expand-file-name root))))
+           (conn (or (car (portal-rex-connections)) (portal-rex-connect)))
+           (sname (file-name-nondirectory (directory-file-name (expand-file-name dir))))
+           (session (or (portal-rex-find-session conn sname)
+                        (portal-rex-session-create conn sname)))
+           (raw (string-trim (replace-regexp-in-string "[\x00-\x1f\x7f \t\n\r]+" " "
+                                                       (or (drafts-title draft) ""))))
+           (label (string-trim-right
+                   (truncate-string-to-width (if (string-empty-p raw) cli raw) 48)))
+           (buf (portal-rex-start conn session dir cli
+                                  (my/draft-agent--args cli model effort text) label)))
+      (when focus
+        (portal-terminal-select buf)
+        (portal-terminal-focus))
+      (drafts-finish draft 'archive)
+      (message "Dispatched to %s (%s%s) in %s"
+               cli (or model "default") (if effort (concat " " effort) "") dir)))
+
+  (defun my/draft-agent--send ()
+    (interactive)
+    (my/draft-agent--dispatch my/draft-agent--draft (transient-args 'my/draft-agent-menu)))
+
+  (transient-define-prefix my/draft-agent-menu ()
+    "Configure CLI, model, effort, and focus (`C-x s' saves defaults)."
+    :value '("cli=pi" "model=openai/gpt-6-astra" "effort=high")
+    ["Options"
+     ("-c" "CLI"    "cli="    :choices ("pi" "claude" "codex" "agy") :always-read t)
+     ("-m" "Model"  "model="  :reader my/draft-agent--read-model :always-read t)
+     ("-e" "Effort" "effort=" :choices ("off" "minimal" "low" "medium" "high" "xhigh" "max"))
+     ("-f" "Focus terminal" "--focus")]
+    ["Dispatch"
+     ("RET" "Send" my/draft-agent--send)
+     ("a"   "Send" my/draft-agent--send)])
+
+  (defun my/draft-agent-configure (draft)
+    (setq my/draft-agent--draft draft)
+    (my/draft-agent-menu))
+
+  (defun my/draft-agent-action (draft)
+    (if current-prefix-arg
+        (my/draft-agent-configure draft)
+      (my/draft-agent--dispatch draft (transient-args 'my/draft-agent-menu))))
+
+  (drafts-define-action agent
+    :label "Agent (default)"
+    :key "a"
+    :group "Agents"
+    :after 'manual
+    :fn #'my/draft-agent-action)
+
+  (drafts-define-action agent-configure
+    :label "Agent (configure)..."
+    :key "A"
+    :group "Agents"
+    :after 'manual
+    :fn #'my/draft-agent-configure))
+
 (provide 'use-portal)
