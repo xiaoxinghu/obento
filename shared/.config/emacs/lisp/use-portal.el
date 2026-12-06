@@ -37,20 +37,6 @@
   ;; (folded by default), and Local (for non-Rex terminals, which have no
   ;; status protocol), noting each Rex block's session on its row.
   (with-eval-after-load 'portal-terminal-sidebar
-    (defun my/portal-sidebar--waiting-key (buffer)
-      "Return (RANK . TIME) for ordering waiting terminal BUFFER.
-Blocked comes first, then unseen error and done, then seen error and
-done; ties break by oldest report first."
-      (let* ((status (plist-get (portal-terminal-metadata buffer) :status))
-             (state (plist-get status :state))
-             (seen (plist-get status :seen))
-             (rank (pcase state
-                     ('blocked 0)
-                     ('error (if seen 3 1))
-                     ('done (if seen 4 2))
-                     (_ 5))))
-        (cons rank (or (plist-get status :time) 0))))
-
     (defun my/portal-sidebar--heading (label buffers &rest extra)
       "Return a sidebar heading plist for LABEL with BUFFERS and EXTRA properties."
       (append (list :label (propertize label 'face
@@ -60,7 +46,7 @@ done; ties break by oldest report first."
               extra))
 
     (defun my/portal-sidebar-entries ()
-      "Return terminals grouped by state: Waiting, Idle, Working (folded), and Local."
+      "Group terminals by state, preserving Portal's order within each group."
       (when-let* ((buffers (portal-terminal-sidebar-buffers
                             (portal-terminal-sidebar-default-entries))))
         (let (waiting idle working local)
@@ -71,11 +57,7 @@ done; ties break by oldest report first."
                ((plist-get status :waiting) (push buffer waiting))
                ((eq (plist-get status :state) 'working) (push buffer working))
                (t (push buffer idle)))))
-          (setq waiting (sort (nreverse waiting)
-                              :key #'my/portal-sidebar--waiting-key
-                              :lessp (lambda (a b)
-                                       (or (< (car a) (car b))
-                                           (and (= (car a) (car b)) (< (cdr a) (cdr b))))))
+          (setq waiting (nreverse waiting)
                 idle (nreverse idle)
                 working (nreverse working)
                 local (nreverse local))
