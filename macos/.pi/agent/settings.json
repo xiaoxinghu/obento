@@ -1,7 +1,7 @@
 {
-  "lastChangelogVersion": "1.1.0",
+  "lastChangelogVersion": "1.8.0",
   "defaultProvider": "openai",
-  "defaultModel": "gpt-6-astra",
+  "defaultModel": "gpt-6.2-astra",
   "defaultThinkingLevel": "high",
   "theme": "dark",
   "deviceId": "93c8eef3-c9aa-4161-ad11-c12e9a549e70"

@@ -8,7 +8,7 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true" # update with `mise upgrade antigravity-cli
 
 [tools]
 # runtimes
-node = "26.9.0"
+node = "26.14.0"
 python = "latest"
 zig = "0.17.1"
 bun = "latest"          # upgrade with `mise upgrade bun`, not `bun upgrade`

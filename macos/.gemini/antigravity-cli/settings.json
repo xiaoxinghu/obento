@@ -1,0 +1,16 @@
+{
+  "allowNonWorkspaceAccess": true,
+  "colorScheme": "dark",
+  "permissions": {
+    "allow": [
+      "command(ken)",
+      "command(gh)",
+      "command(build/tools/bun/1.3.14/darwin-aarch64/bun run --cwd host check)"
+    ]
+  },
+  "trustedWorkspaces": [
+    "/Users/xiaoxing/files/workspace",
+    "/Users/xiaoxing/files/workspace/.repos/github.com/xiaoxinghu/portal.portal-speed-up-ci-tests",
+    "/Users/xiaoxing/workspace"
+  ]
+}
